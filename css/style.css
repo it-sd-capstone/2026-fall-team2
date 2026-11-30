@@ -280,3 +280,102 @@ footer {
     padding: 16px;
     font-size: 14px;
 }
+
+/* Account and entry forms */
+.account-panel {
+    max-width: 900px;
+}
+
+.entry-form {
+    display: grid;
+    gap: 12px;
+    max-width: 760px;
+}
+
+.entry-form label {
+    display:block;
+    font-weight: bold;
+}
+
+.entry-form input:not([type="hidden"]):not([type="checkbox"]),
+.entry-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+
+.entry-form button {
+    justify-self: start;
+}
+
+.form-errors {
+    border-left: 4px solid var(--accent);
+    padding: 8px 16 px;
+    margin-bottom: 16px;
+    background-color: var(--bg-panel);
+}
+
+.entry-form textarea {
+    padding: 8px;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    resize: vertical;
+}
+
+.entry-form fieldset {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.entry-form legend {
+    padding: 0 6px;
+    font-weight: bold;
+}
+
+.entry-form .category-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: normal;
+}
+
+.entry-form input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.time-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.ingredient-row,
+.step-row {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.ingredient-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.ingredient-row button {
+    grid-column: 1 / -1;
+}
+
+.entry-form label input {
+    margin-top: 6px;
+}
+
+@media (max-width: 600px) {
+    .time-fields,
+    .ingredient-row {
+        grid-template-columns: 1fr;
+    }
+}
