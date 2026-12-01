@@ -1,5 +1,18 @@
 <?php require_once __DIR__ . '/auth.php'; ?>
 
+<?php
+// The sidebar needs the database to list categories.
+// require_once skips these if the page already loaded them.
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/recipes.php';
+
+$categories = getCategories($pdo);
+
+// Keep the list open when you're already on a category page
+$currentCategory = strtolower($_GET['category'] ?? '');
+$categoryOpen = $currentCategory !== '';
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,11 +50,30 @@
     <button id="sidebar-toggle">☰</button>
     <nav id="sidebar" class="sidebar">
         <h2>Categories</h2>
-        <ul>
-            <li><a href="index.php">All Recipes</a></li>
-            <li><a href="index.php?category=breakfast">Breakfast</a></li>
-            <li><a href="index.php?category=lunch">Lunch</a></li>
-            <li><a href="index.php?category=dinner">Dinner</a></li>
+                <ul>
+            <li class="category-menu">
+                <a href="index.php">All Recipes</a>
+                <?php // aria-expanded tells screen readers if the list is open or closed ?>
+                <button
+                    type="button"
+                    id="category-toggle"
+                    class="category-toggle"
+                    aria-expanded="<?php echo $categoryOpen ? 'true' : 'false'; ?>"
+                    aria-controls="category-list"
+                    aria-label="Show categories"
+                >▾</button>
+
+                <ul id="category-list" class="category-list" <?php if (!$categoryOpen) echo 'hidden'; ?>>
+                    <?php foreach ($categories as $name): ?>
+                        <li>
+                            <a href="index.php?category=<?php echo urlencode(strtolower($name)); ?>"
+                                <?php if (strtolower($name) === $currentCategory) echo 'aria-current="page"'; ?>>
+                                <?php echo escapeHtml($name); ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </li>
         </ul>
         <ul>
             <li><a href="ingredient-search.php">Ingredient Search</a></li>
