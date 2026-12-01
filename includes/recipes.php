@@ -217,3 +217,39 @@ function getRecipeSteps(PDO $pdo, int $recipeId): array
 
     return $statement->fetchAll(PDO::FETCH_ASSOC);
 }
+
+// Every ingredient, for the checkbox list
+function getAllIngredients(PDO $pdo): array
+{
+    $stmt = $pdo->query("SELECT ingredient_id, name FROM ingredients ORDER BY name");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Finds recipes that use any of the chosen ingredients.
+// Most matches first. Ties go to the recipe with fewer total ingredients, so fewer missing.
+function findRecipesByIngredients(PDO $pdo, array $ingredientIds): array
+{
+    // One ? for each chosen ingredient, like "?, ?, ?"
+    $placeholders = implode(', ', array_fill(0, count($ingredientIds), '?'));
+
+    $stmt = $pdo->prepare(
+        "SELECT r.recipe_id, r.title,
+            COUNT(*) AS total_ingredients,
+            SUM(ri.ingredient_id IN ($placeholders)) AS matched,
+            GROUP_CONCAT(
+                CASE WHEN ri.ingredient_id NOT IN ($placeholders) THEN i.name END
+                ORDER BY i.name SEPARATOR ', '
+            ) AS missing
+        FROM recipes r
+        JOIN recipe_ingredients ri ON ri.recipe_id = r.recipe_id
+        JOIN ingredients i ON i.ingredient_id = ri.ingredient_id
+        GROUP BY r.recipe_id, r.title
+        HAVING matched > 0
+        ORDER BY matched DESC, total_ingredients ASC, r.title ASC"
+    );
+
+    // The list is used twice in the query, once for matched and once for missing
+    $stmt->execute(array_merge($ingredientIds, $ingredientIds));
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
