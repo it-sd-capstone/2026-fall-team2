@@ -11,16 +11,50 @@ function getOrderBy(string $sort, string $default = 'title'): string
     return $sortOptions[$sort] ?? $sortOptions[$default];
 }
 
-function getRecipeCards(PDO $pdo, string $sort = 'newest'): array
+
+// Builds the WHERE conditions for the time and step filters.
+// Only the filters the user picked get added. 0 means "Any".
+function buildFilterConditions(array $filters): array
+{
+    $conditions = [];
+    $params = [];
+
+    if (($filters['max_prep'] ?? 0) > 0) {
+        $conditions[] = 'prep_time <= :max_prep';
+        $params['max_prep'] = $filters['max_prep'];
+    }
+    if (($filters['max_bake'] ?? 0) > 0) {
+        $conditions[] = 'bake_time <= :max_bake';
+        $params['max_bake'] = $filters['max_bake'];
+    }
+    if (($filters['max_total'] ?? 0) > 0) {
+        $conditions[] = 'prep_time + bake_time <= :max_total';
+        $params['max_total'] = $filters['max_total'];
+    }
+    if (($filters['max_steps'] ?? 0) > 0) {
+        $conditions[] = '(SELECT COUNT(*) FROM steps WHERE steps.recipe_id = recipes.recipe_id) <= :max_steps';
+        $params['max_steps'] = $filters['max_steps'];
+    }
+
+    return [$conditions, $params];
+}
+
+function getRecipeCards(PDO $pdo, string $sort = 'newest', array $filters = []): array
 {
     $orderBy = getOrderBy($sort, 'newest');
+    [$conditions, $params] = buildFilterConditions($filters);
 
-    $stmt = $pdo->query(
+    // Only add WHERE if at least one filter was picked
+    $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
+
+    $stmt = $pdo->prepare(
         "SELECT recipe_id, title, prep_time, bake_time,
             (SELECT COUNT(*) FROM steps WHERE steps.recipe_id = recipes.recipe_id) AS step_count
         FROM recipes
+        $where
         ORDER BY $orderBy"
     );
+    $stmt->execute($params);
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -79,25 +113,31 @@ function searchRecipes(PDO $pdo, string $search, string $sort = 'title'): array
 }
 
 // fixed the function to use EXISTS due to recipe_id being in multiple tables and not being unique to one table
-function getRecipesByCategory(PDO $pdo, string $category, string $sort = 'newest'): array
+function getRecipesByCategory(PDO $pdo, string $category, string $sort = 'newest', array $filters = []): array
 {
     $orderBy = getOrderBy($sort, 'newest');
+    [$conditions, $params] = buildFilterConditions($filters);
+
+    // The category is just one more condition, added to the front
+    array_unshift($conditions, "EXISTS (
+        SELECT 1
+        FROM recipe_categories rc
+        JOIN categories c ON c.category_id = rc.category_id
+        WHERE rc.recipe_id = recipes.recipe_id
+            AND c.category_name = :category
+    )");
+    $params['category'] = $category;
+
+    $where = 'WHERE ' . implode(' AND ', $conditions);
 
     $stmt = $pdo->prepare(
         "SELECT recipe_id, title, prep_time, bake_time,
             (SELECT COUNT(*) FROM steps WHERE steps.recipe_id = recipes.recipe_id) AS step_count
         FROM recipes
-        WHERE EXISTS (
-            SELECT 1
-            FROM recipe_categories rc
-            JOIN categories c ON c.category_id = rc.category_id
-            WHERE rc.recipe_id = recipes.recipe_id
-                AND c.category_name = :category
-        )
+        $where
         ORDER BY $orderBy"
     );
-
-    $stmt->execute(['category' => $category]);
+    $stmt->execute($params);
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
