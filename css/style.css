@@ -354,6 +354,70 @@ footer {
     gap: 16px;
 }
 
+/* ===== Ingredient Search ===== */
+.ingredient-form fieldset {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.ingredient-form legend {
+    font-weight: bold;
+    padding: 0 6px;
+}
+
+/* Ingredients as bubbles that wrap onto new lines */
+.ingredient-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ingredient-list label {
+    position: relative;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--bg-page);
+    cursor: pointer;
+    user-select: none;
+}
+
+.ingredient-list label:hover {
+    border-color: var(--accent);
+}
+
+/* Hide the checkbox itself but keep it working for keyboards and screen readers */
+.ingredient-list input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+/* A checked bubble turns red */
+.ingredient-list label:has(input:checked) {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+/* Show an outline when tabbing through with a keyboard */
+.ingredient-list label:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.ingredient-form button {
+    margin-bottom: 24px;
+}
+
+.missing {
+    color: var(--accent);
+}
+
 .ingredient-row,
 .step-row {
     display: grid;
