@@ -322,4 +322,111 @@ body.sidebar-closed #sidebar-toggle {
     padding: 6px 14px;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background-color:
+    background-color: var(--bg-panel);
+}
+
+/* Account and Recipe Forms */
+.account-panel {
+    max-width: 900px;
+    min-width: 0;
+}
+
+.entry-form {
+    display: grid;
+    gap: 12px;
+    max-width: 760px;
+}
+
+.entry-form label {
+    display: block;
+    font-weight: bold;
+}
+
+.entry-form input:not([type="hidden"]):not([type="checkbox"]),
+.entry-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+
+.entry-form button {
+    justify-self: start;
+}
+
+.form-errors {
+    border-left: 4px solid var(--accent);
+    padding: 8px 16px;
+    margin-bottom: 16px;
+    background-color: var(--bg-panel);
+}
+
+.entry-form textarea {
+    padding: 8px;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    resize: vertical;
+}
+
+.entry-form fieldset {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.entry-form legend {
+    padding: 0 6px;
+    font-weight: bold;
+ }
+
+ .entry-form .category-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: normal;
+ }
+
+ .entry-form input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+ }
+
+ .entry-form .time-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+ }
+
+ .entry-form .ingredient-row,
+ .entry-form .step-row {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+ }
+
+ .entry-form .ingredient-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+ }
+
+ .entry-form .ingredient-row button {
+    grid-column: 1 / -1;
+ }
+
+ .entry-form label input {
+    margin-top: 6px;
+ }
+
+ .recipe-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+ }
+
+ @media (max-width: 600px) {
+    .entry-form .time-fields,
+    .entry-form .ingredient-row {
+        grid-template-columns: 1fr;
+    }
+ }

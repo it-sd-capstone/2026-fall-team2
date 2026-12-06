@@ -11,7 +11,7 @@ $recipeId = null;
 $errorMessage = '';
 $errors = [];
 
-$categories = $pdo->query(
+$recipeCategories = $pdo->query(
     'SELECT category_id, category_name
      FROM categories
      ORDER BY category_name'
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
 
     if ($errorMessage === '') {
-        [$data, $errors] = validateRecipeInput($_POST, $categories);
+        [$data, $errors] = validateRecipeInput($_POST, $recipeCategories);
 
         if ($errors === []) {
             try {
@@ -168,7 +168,7 @@ include __DIR__ . '/header.php';
             <fieldset>
                 <legend>Categories — choose at least one</legend>
 
-                <?php foreach ($categories as $category): ?>
+                <?php foreach ($recipeCategories as $category): ?>
                     <label class="category-option">
                         <input
                             type="checkbox"
