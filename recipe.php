@@ -46,6 +46,8 @@ include __DIR__ . '/includes/header.php';
         <?php else: ?>
             <article>
                 <h2><?php echo htmlspecialchars($recipe['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
+                <?php // Opens the browser's print window. The print CSS hides everything but the recipe. ?>
+                <button type="button" class="print-button" onclick="window.print()" aria-label="Print recipe">Print recipe</button>
                 <dl class="recipe-times">
                     <div>
                         <dt>Prep time</dt>

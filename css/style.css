@@ -83,6 +83,19 @@ header h1 a:hover {
     color: var(--accent-dark);
 }
 
+/* Logo and title side by side */
+header h1 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Lobster pot logo next to the title */
+.logo {
+    width: 44px;
+    height: 44px;
+}
+
 .header-right {
     justify-self: end;
     display: flex;
@@ -546,6 +559,12 @@ footer {
         font-size: 1.6rem;
     }
 
+    /* Smaller logo to match the smaller title */
+    .logo {
+        width: 34px;
+        height: 34px;
+    }
+
     /* Search and account links wrap under the title */
     .header-right {
         justify-self: start;
@@ -585,5 +604,38 @@ footer {
     .results-header {
         flex-wrap: wrap;
         gap: 8px;
+    }
+}
+
+/* ===== Printing ===== */
+/* When printing, hide everything except the recipe itself */
+@media print {
+    header,
+    footer,
+    #sidebar,
+    #sidebar-toggle,
+    .print-button {
+        display: none;
+    }
+
+/* Hide anything outside the recipe box, like the "Back to all recipes" link */
+    .recipe-detail > :not(article) {
+        display: none;
+    }
+
+    /* One plain column on white paper */
+    body {
+        display: block;
+        background: white;
+    }
+
+    main {
+        padding: 0;
+    }
+
+    /* No box or shadow around the recipe on paper */
+    .recipe-detail article {
+        border: none;
+        padding: 0;
     }
 }
