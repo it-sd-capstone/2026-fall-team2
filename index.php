@@ -5,10 +5,18 @@ require 'includes/recipes.php';
 $category = trim($_GET['category'] ?? '');
 $sort = $_GET['sort'] ?? 'newest';
 
+// (int) makes sure only whole numbers get through, 0 means "Any".
+$filters = [
+    'max_prep'  => (int) ($_GET['max_prep'] ?? 0),
+    'max_bake'  => (int) ($_GET['max_bake'] ?? 0),
+    'max_total' => (int) ($_GET['max_total'] ?? 0),
+    'max_steps' => (int) ($_GET['max_steps'] ?? 0)
+];
+
 if ($category !== '') {
-    $recipes = getRecipesByCategory($pdo, $category, $sort);
+    $recipes = getRecipesByCategory($pdo, $category, $sort, $filters);
 } else {
-    $recipes = getRecipeCards($pdo, $sort);
+    $recipes = getRecipeCards($pdo, $sort, $filters);
 }
 
 include 'includes/header.php'; ?>
@@ -31,8 +39,10 @@ include 'includes/header.php'; ?>
     <?php include 'includes/sort-form.php'; ?>
 </div>
 
+<?php include 'includes/filter-form.php'; ?>
+
 <?php if (empty($recipes)): ?>
-    <p>No recipes in this category yet.</p>
+    <p>No recipes match. Try a different category or fewer filters.</p>
 <?php else: ?>
     <div class="recipe-grid">
         <?php foreach ($recipes as $recipe): ?>

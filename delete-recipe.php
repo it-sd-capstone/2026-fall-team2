@@ -54,7 +54,7 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <section class="account-panel">
-    <h2>Delete recipe</h2>
+    <h2>Delete Recipe</h2>
 
     <?php if ($errorMessage !== ''): ?>
         <p role="alert"><?php echo escapeHtml($errorMessage); ?></p>

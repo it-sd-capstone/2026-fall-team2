@@ -85,7 +85,7 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <section class="account-panel">
-    <h2>Create an account</h2>
+    <h2>Create an Account</h2>
 
     <?php include __DIR__ . '/includes/form-errors.php'; ?>
 

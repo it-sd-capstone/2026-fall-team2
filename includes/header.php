@@ -6,7 +6,8 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/recipes.php';
 
-$categories = getCategories($pdo);
+// Named sidebarCategories so it doesn't overwrite a page's own $categories
+$sidebarCategories = getCategories($pdo);
 
 // Keep the list open when you're already on a category page
 $currentCategory = strtolower($_GET['category'] ?? '');
@@ -20,13 +21,20 @@ $categoryOpen = $currentCategory !== '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>What's Cookin'</title>
     <link rel="stylesheet" href="css/style.css">
+        <link rel="icon" href="images/favicon.png" type="image/png">
 </head>
 <body>
     <header>
-        <h1><a href="index.php">What's Cookin'</a></h1>
+                <h1>
+            <a href="index.php">
+                <?php // alt is empty because the title text already says the name, so screen readers don't say it twice ?>
+                <img src="images/favicon.png" alt="" class="logo">
+                What's Cookin'
+            </a>
+        </h1>
         <div class="header-right">
             <form class="search-form" action="search.php" method="get">
-                <input type="search" name="query" placeholder="Search recipes">
+                <input type="search" name="query" placeholder="Search recipes" aria-label="Search recipes">
                 <button type="submit">Search</button>
             </form>
             <?php if (currentUserId() !== null): ?>
@@ -39,7 +47,7 @@ $categoryOpen = $currentCategory !== '';
                         name="csrf_token"
                         value="<?php echo escapeHtml(csrfToken()); ?>"
                     >
-                    <button type="submit">Log out</button>
+                    <button type="submit" aria-label="Log out">Log out</button>
                 </form>
             <?php else: ?>
                 <a href="login.php">Log In</a>
@@ -47,7 +55,7 @@ $categoryOpen = $currentCategory !== '';
             <?php endif; ?>
         </div>
     </header>
-    <button id="sidebar-toggle">☰</button>
+    <button id="sidebar-toggle" aria-label="Show or hide the sidebar" aria-controls="sidebar">☰</button>
     <nav id="sidebar" class="sidebar">
         <h2>Categories</h2>
                 <ul>
@@ -64,7 +72,7 @@ $categoryOpen = $currentCategory !== '';
                 >▾</button>
 
                 <ul id="category-list" class="category-list" <?php if (!$categoryOpen) echo 'hidden'; ?>>
-                    <?php foreach ($categories as $name): ?>
+                    <?php foreach ($sidebarCategories as $name): ?>
                         <li>
                             <a href="index.php?category=<?php echo urlencode(strtolower($name)); ?>"
                                 <?php if (strtolower($name) === $currentCategory) echo 'aria-current="page"'; ?>>
