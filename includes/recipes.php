@@ -5,11 +5,14 @@
 function getOrderBy(string $sort, string $default = 'title'): string
 {
     $sortOptions = [
-        'title'  => 'title ASC',
-        'newest' => 'created_at DESC, recipe_id DESC',
-        'steps'  => 'step_count ASC, title ASC'
+        'newest'     => 'created_at DESC, recipe_id DESC',
+        'oldest'     => 'created_at ASC, recipe_id ASC',
+        'title'      => 'title ASC',
+        'title_desc' => 'title DESC',
+        'steps'      => 'step_count ASC, title ASC',
+        'steps_desc' => 'step_count DESC, title ASC'
     ];
-
+    
     return $sortOptions[$sort] ?? $sortOptions[$default];
 }
 
