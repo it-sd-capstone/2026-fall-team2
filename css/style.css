@@ -638,4 +638,11 @@ footer {
         border: none;
         padding: 0;
     }
+
+    /* Hide favorites controls when printing a recipe. */
+    @media print {
+        .recipe-detail .favorite-controls {
+            display: none !important;
+        }
+    }
 }
