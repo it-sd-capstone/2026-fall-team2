@@ -6,7 +6,8 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/recipes.php';
 
-$categories = getCategories($pdo);
+// Named sidebarCategories so it doesn't overwrite a page's own $categories
+$sidebarCategories = getCategories($pdo);
 
 // Keep the list open when you're already on a category page
 $currentCategory = strtolower($_GET['category'] ?? '');
@@ -64,7 +65,7 @@ $categoryOpen = $currentCategory !== '';
                 >▾</button>
 
                 <ul id="category-list" class="category-list" <?php if (!$categoryOpen) echo 'hidden'; ?>>
-                    <?php foreach ($categories as $name): ?>
+                    <?php foreach ($sidebarCategories as $name): ?>
                         <li>
                             <a href="index.php?category=<?php echo urlencode(strtolower($name)); ?>"
                                 <?php if (strtolower($name) === $currentCategory) echo 'aria-current="page"'; ?>>
