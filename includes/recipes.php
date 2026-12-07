@@ -13,43 +13,82 @@ function getOrderBy(string $sort, string $default = 'title'): string
     return $sortOptions[$sort] ?? $sortOptions[$default];
 }
 
-// Every recipe for the home page, sorted by the user's choice
-function getRecipeCards(PDO $pdo, string $sort = 'newest'): array
+// Builds the WHERE conditions for the time and step filters.
+// Only the filters the user picked get added. 0 means "Any".
+function buildFilterConditions(array $filters): array
 {
-    $orderBy = getOrderBy($sort, 'newest');
+    $conditions = [];
+    $params = [];
 
-    $stmt = $pdo->query(
-        "SELECT recipe_id, title, prep_time, bake_time,
-            (SELECT COUNT(*) FROM steps WHERE steps.recipe_id = recipes.recipe_id) AS step_count
-        FROM recipes
-        ORDER BY $orderBy"
-    );
+    if (($filters['max_prep'] ?? 0) > 0) {
+        $conditions[] = 'prep_time <= :max_prep';
+        $params['max_prep'] = $filters['max_prep'];
+    }
+    if (($filters['max_bake'] ?? 0) > 0) {
+        $conditions[] = 'bake_time <= :max_bake';
+        $params['max_bake'] = $filters['max_bake'];
+    }
+    if (($filters['max_total'] ?? 0) > 0) {
+        $conditions[] = 'prep_time + bake_time <= :max_total';
+        $params['max_total'] = $filters['max_total'];
+    }
+    if (($filters['max_steps'] ?? 0) > 0) {
+        $conditions[] = '(SELECT COUNT(*) FROM steps WHERE steps.recipe_id = recipes.recipe_id) <= :max_steps';
+        $params['max_steps'] = $filters['max_steps'];
+    }
 
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    return [$conditions, $params];
 }
 
-// Recipes in one category, like Breakfast.
-// Uses EXISTS instead of JOIN because recipe_id is in more than one of these tables,
-// and sorting by it with a JOIN made MySQL unsure which one to use.
-function getRecipesByCategory(PDO $pdo, string $category, string $sort = 'newest'): array
+// Every recipe for the home page, sorted and filtered by the user's choices
+function getRecipeCards(PDO $pdo, string $sort = 'newest', array $filters = []): array
 {
     $orderBy = getOrderBy($sort, 'newest');
+    [$conditions, $params] = buildFilterConditions($filters);
+
+    // Only add WHERE if at least one filter was picked
+    $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
 
     $stmt = $pdo->prepare(
         "SELECT recipe_id, title, prep_time, bake_time,
             (SELECT COUNT(*) FROM steps WHERE steps.recipe_id = recipes.recipe_id) AS step_count
         FROM recipes
-        WHERE EXISTS (
-            SELECT 1
-            FROM recipe_categories rc
-            JOIN categories c ON c.category_id = rc.category_id
-            WHERE rc.recipe_id = recipes.recipe_id
-                AND c.category_name = :category
-        )
+        $where
         ORDER BY $orderBy"
     );
+    $stmt->execute($params);
 
-    $stmt->execute(['category' => $category]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Recipes in one category, like Breakfast, with any filters applied.
+// Uses EXISTS instead of JOIN because recipe_id is in more than one of these tables,
+// and sorting by it with a JOIN made MySQL unsure which one to use.
+function getRecipesByCategory(PDO $pdo, string $category, string $sort = 'newest', array $filters = []): array
+{
+    $orderBy = getOrderBy($sort, 'newest');
+    [$conditions, $params] = buildFilterConditions($filters);
+
+    // The category is just one more condition, added to the front
+    array_unshift($conditions, "EXISTS (
+        SELECT 1
+        FROM recipe_categories rc
+        JOIN categories c ON c.category_id = rc.category_id
+        WHERE rc.recipe_id = recipes.recipe_id
+            AND c.category_name = :category
+    )");
+    $params['category'] = $category;
+
+    $where = 'WHERE ' . implode(' AND ', $conditions);
+
+    $stmt = $pdo->prepare(
+        "SELECT recipe_id, title, prep_time, bake_time,
+            (SELECT COUNT(*) FROM steps WHERE steps.recipe_id = recipes.recipe_id) AS step_count
+        FROM recipes
+        $where
+        ORDER BY $orderBy"
+    );
+    $stmt->execute($params);
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
