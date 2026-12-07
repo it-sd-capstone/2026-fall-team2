@@ -41,11 +41,13 @@ include __DIR__ . '/includes/header.php';
         <p><a href="index.php">Back to all recipes</a></p>
 
         <?php if ($errorMessage !== ''): ?>
-            <h2>Recipe unavailable</h2>
+            <h2>Recipe Unavailable</h2>
             <p><?php echo htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php else: ?>
             <article>
                 <h2><?php echo htmlspecialchars($recipe['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
+                <?php // Opens the browser's print window. The print CSS hides everything but the recipe. ?>
+                <button type="button" class="print-button" onclick="window.print()" aria-label="Print recipe">Print recipe</button>
                 <dl class="recipe-times">
                     <div>
                         <dt>Prep time</dt>

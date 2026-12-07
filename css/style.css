@@ -33,11 +33,18 @@ nav ul {
     padding: 0;
 }
 
+/* Every page heading the same size and spacing */
+main h2 {
+    font-size: 1.6rem;
+    margin: 0 0 16px;
+}
+
 /* ===== Page Layout ===== */
-/* Two columns: sidebar on the left, page content on the right */
+/* Two columns: sidebar on the left, page content on the right.
+   minmax(0, 1fr) lets the content column shrink so the page doesn't scroll sideways. */
 body {
     display: grid;
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 220px minmax(0, 1fr);
     align-items: start;
 }
 
@@ -47,8 +54,10 @@ footer {
     grid-column: 1 / -1;
 }
 
+/* min-width: 0 stops wide content from stretching the page */
 main {
     grid-column: 2;
+    min-width: 0;
     padding: 24px 24px 24px 40px;
 }
 
@@ -72,6 +81,19 @@ header h1 a {
 
 header h1 a:hover {
     color: var(--accent-dark);
+}
+
+/* Logo and title side by side */
+header h1 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Lobster pot logo next to the title */
+.logo {
+    width: 44px;
+    height: 44px;
 }
 
 .header-right {
@@ -141,8 +163,9 @@ button:hover {
     border-radius: 0 6px 6px 0;
 }
 
+/* Same shrink fix when the sidebar is closed */
 body.sidebar-closed {
-    grid-template-columns: 0 1fr;
+    grid-template-columns: 0 minmax(0, 1fr);
 }
 
 body.sidebar-closed #sidebar {
@@ -231,18 +254,59 @@ body.sidebar-closed #sidebar-toggle {
     border-radius: 4px;
 }
 
-/* ===== Recipe Cards ===== */
-.recipe-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 16px;
-}
-
-.recipe-card {
+/* ===== Filters ===== */
+/* Filter dropdowns in one row that wraps on small screens */
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
     background-color: var(--bg-panel);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 16px;
+}
+
+/* Label text above each dropdown */
+.filter-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+}
+
+/* Match the sort dropdown */
+.filter-form select {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: var(--bg-panel);
+}
+
+/* ===== Recipe Cards ===== */
+/* Space between cards */
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+/* White card with a red top edge and a soft shadow so each one stands apart */
+.recipe-card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Lift the card a little on hover so it feels clickable */
+.recipe-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
 .recipe-card h3 {
@@ -352,8 +416,11 @@ body.sidebar-closed #sidebar-toggle {
     outline-offset: 2px;
 }
 
-.ingredient-form button {
-    margin-bottom: 24px;
+/* A line and extra space between the form and the results */
+.ingredient-form {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
 }
 
 .missing {
@@ -468,4 +535,107 @@ footer {
     text-align: center;
     padding: 16px;
     font-size: 14px;
+}
+
+/* ===== Small Screens ===== */
+/* Tablets and phones: everything stacks in one column */
+@media (max-width: 800px) {
+    /* One column, even when the sidebar is closed */
+    body,
+    body.sidebar-closed {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Header is no longer sticky so it doesn't cover the small screen */
+    header {
+        position: static;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    /* Smaller title so it fits on one line */
+    header h1 {
+        margin: 0;
+        font-size: 1.6rem;
+    }
+
+    /* Smaller logo to match the smaller title */
+    .logo {
+        width: 34px;
+        height: 34px;
+    }
+
+    /* Search and account links wrap under the title */
+    .header-right {
+        justify-self: start;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* The menu button sits under the header instead of floating */
+    #sidebar-toggle,
+    body.sidebar-closed #sidebar-toggle {
+        position: static;
+        grid-column: 1 / -1;
+        justify-self: start;
+        margin: 8px 16px;
+        padding: 6px 12px;
+        border-radius: 4px;
+    }
+
+    /* Sidebar and page content use the full width */
+    #sidebar,
+    main {
+        grid-column: 1;
+    }
+
+    /* Sidebar only as tall as its links */
+    #sidebar {
+        min-height: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    main {
+        padding: 16px;
+    }
+
+    /* Heading and sort stack if there isn't room side by side */
+    .results-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+/* ===== Printing ===== */
+/* When printing, hide everything except the recipe itself */
+@media print {
+    header,
+    footer,
+    #sidebar,
+    #sidebar-toggle,
+    .print-button {
+        display: none;
+    }
+
+/* Hide anything outside the recipe box, like the "Back to all recipes" link */
+    .recipe-detail > :not(article) {
+        display: none;
+    }
+
+    /* One plain column on white paper */
+    body {
+        display: block;
+        background: white;
+    }
+
+    main {
+        padding: 0;
+    }
+
+    /* No box or shadow around the recipe on paper */
+    .recipe-detail article {
+        border: none;
+        padding: 0;
+    }
 }
