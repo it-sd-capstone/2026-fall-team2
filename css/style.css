@@ -322,4 +322,150 @@ body.sidebar-closed #sidebar-toggle {
     padding: 6px 14px;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background-color:
+    background-color: var(--bg-page);
+    cursor: pointer;
+    user-select: none;
+}
+
+.ingredient-list label:hover {
+    border-color: var(--accent);
+}
+
+/* Hide the checkbox itself but keep it working for keyboards and screen readers */
+.ingredient-list input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+/* A checked bubble turns red */
+.ingredient-list label:has(input:checked) {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+/* Show an outline when tabbing through with a keyboard */
+.ingredient-list label:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.ingredient-form button {
+    margin-bottom: 24px;
+}
+
+.missing {
+    color: var(--accent);
+}
+
+/* ===== Account and Recipe Forms ===== */
+.account-panel {
+    max-width: 900px;
+}
+
+.entry-form {
+    display: grid;
+    gap: 12px;
+    max-width: 760px;
+}
+
+.entry-form label {
+    display: block;
+    font-weight: bold;
+}
+
+.entry-form label input {
+    margin-top: 6px;
+}
+
+.entry-form input:not([type="hidden"]):not([type="checkbox"]),
+.entry-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+
+.entry-form textarea {
+    padding: 8px;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    resize: vertical;
+}
+
+.entry-form fieldset {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.entry-form legend {
+    padding: 0 6px;
+    font-weight: bold;
+}
+
+.entry-form .category-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: normal;
+}
+
+.entry-form input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.entry-form button {
+    justify-self: start;
+}
+
+.form-errors {
+    border-left: 4px solid var(--accent);
+    padding: 8px 16px;
+    margin-bottom: 16px;
+    background-color: var(--bg-panel);
+}
+
+.time-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* Ingredient and step rows on the add/edit recipe form */
+.ingredient-row,
+.step-row {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.ingredient-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.ingredient-row button {
+    grid-column: 1 / -1;
+}
+
+/* Stack the form fields on phone screens */
+@media (max-width: 600px) {
+    .time-fields,
+    .ingredient-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Footer ===== */
+footer {
+    background-color: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 16px;
+    font-size: 14px;
+}
