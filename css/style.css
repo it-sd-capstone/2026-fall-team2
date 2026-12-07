@@ -33,6 +33,12 @@ nav ul {
     padding: 0;
 }
 
+/* Every page heading the same size and spacing */
+main h2 {
+    font-size: 1.6rem;
+    margin: 0 0 16px;
+}
+
 /* ===== Page Layout ===== */
 /* Two columns: sidebar on the left, page content on the right.
    minmax(0, 1fr) lets the content column shrink so the page doesn't scroll sideways. */

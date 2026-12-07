@@ -50,7 +50,7 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <section class="account-panel">
-    <h2>Log in</h2>
+    <h2>Log In</h2>
 
     <?php if (inputText($_GET, 'registered') === '1'): ?>
         <p role="status">

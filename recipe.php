@@ -41,7 +41,7 @@ include __DIR__ . '/includes/header.php';
         <p><a href="index.php">Back to all recipes</a></p>
 
         <?php if ($errorMessage !== ''): ?>
-            <h2>Recipe unavailable</h2>
+            <h2>Recipe Unavailable</h2>
             <p><?php echo htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php else: ?>
             <article>

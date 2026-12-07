@@ -100,7 +100,7 @@ include __DIR__ . '/header.php';
 ?>
 
 <section class="account-panel">
-    <h2><?php echo $editing ? 'Edit recipe' : 'Add recipe'; ?></h2>
+    <h2><?php echo $editing ? 'Edit Recipe' : 'Add Recipe'; ?></h2>
 
     <?php if ($errorMessage !== ''): ?>
         <p role="alert"><?php echo escapeHtml($errorMessage); ?></p>
