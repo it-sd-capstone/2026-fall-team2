@@ -517,3 +517,67 @@ footer {
     padding: 16px;
     font-size: 14px;
 }
+
+/* ===== Small Screens ===== */
+/* Tablets and phones: everything stacks in one column */
+@media (max-width: 800px) {
+    /* One column, even when the sidebar is closed */
+    body,
+    body.sidebar-closed {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Header is no longer sticky so it doesn't cover the small screen */
+    header {
+        position: static;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    /* Smaller title so it fits on one line */
+    header h1 {
+        margin: 0;
+        font-size: 1.6rem;
+    }
+
+    /* Search and account links wrap under the title */
+    .header-right {
+        justify-self: start;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* The menu button sits under the header instead of floating */
+    #sidebar-toggle,
+    body.sidebar-closed #sidebar-toggle {
+        position: static;
+        grid-column: 1 / -1;
+        justify-self: start;
+        margin: 8px 16px;
+        padding: 6px 12px;
+        border-radius: 4px;
+    }
+
+    /* Sidebar and page content use the full width */
+    #sidebar,
+    main {
+        grid-column: 1;
+    }
+
+    /* Sidebar only as tall as its links */
+    #sidebar {
+        min-height: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    main {
+        padding: 16px;
+    }
+
+    /* Heading and sort stack if there isn't room side by side */
+    .results-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
