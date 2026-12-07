@@ -1,7 +1,7 @@
 <?php
 // Shared sort dropdown for every page that lists recipes.
 // Before including this file, the page must set $sort ('newest', 'title' or 'steps').
-// It also uses $search or $category if the page has them.
+// It also uses $search, $category and $filters if the page has them.
 ?>
 
 <?php // No action, so the form sends the choice back to whatever page it's on ?>
@@ -18,6 +18,13 @@
     <?php if (!empty($category)): ?>
         <input type="hidden" name="category" value="<?php echo htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?>">
     <?php endif; ?>
+
+    <?php // Keep any picked filters when the sort changes ?>
+    <?php foreach (($filters ?? []) as $name => $value): ?>
+        <?php if ($value > 0): ?>
+            <input type="hidden" name="<?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?>" value="<?php echo (int) $value; ?>">
+        <?php endif; ?>
+    <?php endforeach; ?>
 
     <?php // for="sort" ties the label to the dropdown so screen readers announce it ?>
     <label for="sort">Sort by</label>
