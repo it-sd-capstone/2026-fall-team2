@@ -12,7 +12,7 @@ function getOrderBy(string $sort, string $default = 'title'): string
         'steps'      => 'step_count ASC, title ASC',
         'steps_desc' => 'step_count DESC, title ASC'
     ];
-    
+
     return $sortOptions[$sort] ?? $sortOptions[$default];
 }
 
@@ -158,13 +158,18 @@ function searchRecipes(PDO $pdo, string $search, string $sort = 'title'): array
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// Builds a list of every real word on the site (recipe titles and ingredient names)
+// Builds a list of every real word on the site (titles, notes, steps and ingredient names)
 // so we have something to compare a misspelled search against
 function getSearchWords(PDO $pdo): array
 {
-    // UNION stacks the titles and ingredient names into one list
+    // UNION stacks all the text into one list.
+    // Steps and notes needed to be included so cooking words like "dice" and "roast" can be suggested.
     $stmt = $pdo->query(
         "SELECT title AS text FROM recipes
+        UNION
+        SELECT notes FROM recipes WHERE notes IS NOT NULL
+        UNION
+        SELECT instruction FROM steps
         UNION
         SELECT name FROM ingredients"
     );
@@ -173,9 +178,13 @@ function getSearchWords(PDO $pdo): array
 
     // FETCH_COLUMN gives us a simple list of text instead of rows
     foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $text) {
-        // explode splits "Banana Overnight Oats" into "banana", "overnight", "oats"
-        foreach (explode(' ', strtolower($text)) as $word) {
-            $words[] = $word;
+        // Split on anything that isn't a letter, so "cucumber." becomes "cucumber".
+        // PREG_SPLIT_NO_EMPTY drops the empty pieces left between punctuation.
+        foreach (preg_split('/[^a-z]+/', strtolower($text), -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            // Skip tiny words like "a" and "to" so they don't get suggested
+            if (strlen($word) >= 3) {
+                $words[] = $word;
+            }
         }
     }
 
