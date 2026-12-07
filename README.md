@@ -1,10 +1,12 @@
 # What's Cookin'
 
-What's Cookin' is a community recipe-sharing website where users can 
-discover, share, and organize cooking and baking recipes. Users will be able
-to search for recipes by keywords, categories, or ingredients they have 
-already available. Registered users will be able to submit and manage 
-their own recipes. The website uses HTML, CSS, JavaScript, PHP, and MySQL.
+What's Cookin' is a community recipe-sharing website built with HTML,
+CSS, JavaScript, PHP, and MySQL/MariaDB. Visitors can browse recipes,
+search by keywords or available ingredients, filter results, and sort
+recipes. Registered users can add, edit, and delete their own recipes
+and save favorites.
+
+Live website: https://whatscookin.gt.tc/
 
 ## Installation
 
@@ -14,8 +16,13 @@ database services.
 3. Clone the repository from GitHub into C:\xampp\htdocs.
 4. Open phpMyAdmin at http://localhost/phpmyadmin/.
 5. On a fresh local database, import database/schema.sql and then database/sample-data.sql once in phpMyAdmin to create and populate whatscookin.
-6. Default XAMPP settings work without a configuration file. For other settings, create tests/config.php with the correct database values. For a local server on port 3307, use DB_HOST=127.0.0.1, DB_NAME=whatscookin, DB_USER=root, an empty DB_PASSWORD, and DB_PORT=3307 as PHP variables prefixed with $. The live site also reads its settings from tests/config.php.
-7. Open http://localhost/2026-fall-team2/ in a web browser.
+6. Optionally import database/lunch-recipes.sql afterward to add the two sample lunch recipes. Select the whatscookin database before importing this file.
+7. Default XAMPP settings work without a configuration file. For other settings, create tests/config.php with the correct database values. For
+a local server on port 3307, use DB_HOST=127.0.0.1,
+DB_NAME=whatscookin, DB_USER=root, an empty DB_PASSWORD, and
+DB_PORT=3307 as PHP variables prefixed with $. The live site
+also reads its settings from tests/config.php.
+8. Open http://localhost/2026-fall-team2/ in a web browser.
 
 ## Testing
 
@@ -60,15 +67,32 @@ support the What's Cookin' application.
 
 ## Usage
 
-The What's Cookin' website is intended to be accessed through a web browser.
-Users will be able to browse recipes, search by ingredients and categories,
-and create accounts to submit their own recipes.
-A test version of the website is available at:
+Open https://whatscookin.gt.tc/ to use the hosted website.
 
-https://whatscookin.gt.tc/tests/db-test.php
+Visitors can browse all recipes or choose a category under All
+Recipes. The search box finds recipes using keywords.
+Ingredient Search finds recipes using selected ingredients. Recipe
+lists provide sorting options, and the home and category pages include
+time and step filters.
 
-For local development, start Apache and MySQL in XAMPP and open the project's 
-PHP pages through http://localhost/2026-fall-team2.
+Create an account and log in to submit recipes. Use My Recipes to edit
+or delete recipes you own. Open a recipe and select Add to favorites
+to save it, then use My Favorites to view saved recipes. Favorites are
+separate for each account.
+
+Recipe details include a Print recipe button. Print styles hide site
+navigation and favorites controls.
+
+For local development outside htdocs, open Git Bash in the project
+folder and run:
+---bash
+  /c/xampp/php/php.exe -S 127.0.0.1:8000
+---
+Keep MySQL running in XAMPP and open http://127.0.0.1:8000/.
+Keep the server terminal open while using the local website.
+
+Private tests/config.php settings are not included in the repository
+or release ZIP. Create that file for your own database when needed.
 
 ### Recipe detail page
 
@@ -85,3 +109,20 @@ Check that ingredients appear once and the steps follow their step numbers.
 A missing, malformed, zero, or negative ID returns HTTP 400 with a message
 and a link back to all recipes. An ID such as 99999 that is valid but absent
 returns HTTP 404. Database text is escaped before it is displayed.
+
+### Functional testing
+Use two separate accounts to check that My Recipes and My Favorites
+show only the current user's records. Verify that users cannot edit or
+delete another user's recipes by changing the recipe ID in a URL.
+
+Check registration, duplicate usernames, emails, login, logout, and
+the temporary login lockout after five consecutive failed attempts.
+Protected pages should redirect logged-out visitors to login.
+
+Test adding, editing, and deleting recipes. Missing categories,
+ingredients or quantities, and instructions should produce validation
+messages without saving incomplete changes.
+
+Check that favorites remain saved after refreshing, can be removed,
+and appear only for the account that saved them. Confirm print preview
+hides favorites controls and temperatures display without a space before °F.
